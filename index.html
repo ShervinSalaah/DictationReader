@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eshaal Ezzah's Unicorn Dictation Reader</title>
+  <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Gloria Hallelujah', cursive;
+      background: linear-gradient(to bottom right, #ffd1e8, #ffe6f0);
+      color: #ff3399;
+      text-align: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px #fff;
+    }
+
+    h2 {
+      font-size: 1.5em;
+      color: #ff66cc;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 90%;
+      height: 120px;
+      font-size: 16px;
+      padding: 10px;
+      border-radius: 15px;
+      border: 2px solid #ff99cc;
+      outline: none;
+      resize: none;
+      background: rgba(255,255,255,0.8);
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 2px solid #ff99cc;
+      width: 100px;
+      text-align: center;
+      margin: 5px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 18px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(45deg, #ff99cc, #ff66cc);
+      color: white;
+      cursor: pointer;
+      box-shadow: 2px 2px 10px #ff99cc;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 2px 2px 20px #ff3399;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px 0;
+      font-size: 18px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 25px;
+      padding: 20px;
+      display: inline-block;
+      width: 95%;
+      max-width: 500px;
+    }
+
+    .unicorn {
+      width: 150px;
+      margin: 15px auto;
+      display: block;
+    }
+
+    #highlightedText {
+      font-size: 18px;
+      margin-top: 15px;
+      min-height: 50px;
+    }
+
+    .highlight {
+      background-color: #ff99cc;
+      color: white;
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌈 Eshaal Ezzah's Unicorn Dictation Reader 🌈</h1>
+  <h2>Type words and listen as they magically appear!</h2>
+
+  <img src= "unicorn.png" alt="Unicorn" class="unicorn">
+
+  <div class="container">
+    <label for="textInput">Enter words or sentences:</label>
+    <textarea id="textInput" placeholder="Type something magical..."></textarea>
+
+    <label for="pauseInput">Pause between words (seconds):</label>
+    <input type="number" id="pauseInput" value="1" min="0" step="0.1">
+
+    <br>
+    <button id="playBtn">▶ Play Dictation</button>
+
+    <div id="highlightedText"></div>
+  </div>
+
+  <script>
+    const playBtn = document.getElementById("playBtn");
+    const textInput = document.getElementById("textInput");
+    const pauseInput = document.getElementById("pauseInput");
+    const highlightedText = document.getElementById("highlightedText");
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function speakDictation() {
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const pause = parseFloat(pauseInput.value) * 1000 || 1000;
+      const words = text.split(/\s+/);
+
+      // Show all words initially
+      highlightedText.innerHTML = words.map(w => `<span>${w}</span>`).join(' ');
+
+      const synth = window.speechSynthesis;
+      const spans = highlightedText.querySelectorAll('span');
+
+      for (let i = 0; i < words.length; i++) {
+        // Highlight current word
+        spans.forEach(s => s.classList.remove('highlight'));
+        spans[i].classList.add('highlight');
+
+        // Speak current word
+        const utter = new SpeechSynthesisUtterance(words[i]);
+        utter.rate = 1;
+        synth.speak(utter);
+
+        await new Promise(resolve => { utter.onend = resolve; });
+        await sleep(pause);
+      }
+
+      // Remove highlight after finished
+      spans.forEach(s => s.classList.remove('highlight'));
+    }
+
+    playBtn.addEventListener("click", speakDictation);
+  </script>
+
+</body>
+</html>
